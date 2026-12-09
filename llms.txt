@@ -1,0 +1,109 @@
+# convex-azure-blob-storage
+
+> Azure Blob Storage for Convex: direct browser uploads with short-lived SAS URLs, reactive file metadata in Convex, and no Azure SDK.
+
+## Installation & Component Setup
+
+Install the package:
+
+```sh
+npm install convex-azure-blob-storage
+```
+
+Mount the component in `convex/convex.config.ts`:
+
+```ts
+import { defineApp } from "convex/server";
+import azureBlobStorage from "convex-azure-blob-storage/convex.config.js";
+
+const app = defineApp();
+app.use(azureBlobStorage);
+
+export default app;
+```
+
+Set environment variables on your Convex deployment via `npx convex env set` (or pass `config` to `new AzureBlob(...)`). Pick **one** auth mode — if `AZURE_BLOB_KEY` is set, shared key is used and Entra variables are ignored:
+
+```sh
+# Always required
+npx convex env set AZURE_BLOB_ACCOUNT mystorageaccount
+npx convex env set AZURE_BLOB_CONTAINER uploads
+npx convex env set AZURE_BLOB_ENDPOINT https://mystorageaccount.blob.core.windows.net
+# Optional: AZURE_BLOB_INTERNAL_ENDPOINT (Docker/self-hosted), AZURE_BLOB_PUBLIC_BASE_URL (CDN/public reads)
+
+# Mode A: Shared account key
+npx convex env set AZURE_BLOB_KEY   # prompts
+
+# Mode B: Microsoft Entra (when shared key access is disabled; leave AZURE_BLOB_KEY unset)
+npx convex env set AZURE_BLOB_TENANT_ID '<tenant-id>'
+npx convex env set AZURE_BLOB_CLIENT_ID '<client-id>'
+npx convex env set AZURE_BLOB_CLIENT_SECRET   # prompts
+# Optional: AZURE_BLOB_AUTHORITY_HOST (defaults to https://login.microsoftonline.com)
+```
+
+Required crons in `convex/crons.ts`:
+- `sweep` (hourly, always): removes abandoned pending uploads and retries failed deletes.
+- `refreshUserDelegationKey` (every hour, Entra mode only; also run once after deploy): renews the 24-hour signing key.
+- `scanMalware` (every minute, `requireMalwareScan: true` only): polls Defender for Storage scan tags.
+
+## Entry Points
+
+- `convex-azure-blob-storage`: `AzureBlob`, `IMAGE_CONTENT_TYPES`, `DEFAULT_MAX_BYTES`, `DEFAULT_PENDING_TTL_MS`, `confirmResultValidator`, `uploadTicketValidator`, `accessTier`, `archiveStatus`, `resolveConfig`, `signBlobSas`, `blobStringToSign`, `signUserDelegationSas`, `userDelegationStringToSign`, `attachmentDisposition`, `sniffContentType`, `SNIFFABLE_CONTENT_TYPES`, `SAS_VERSION`, and TypeScript types (`AzureBlobOptions`, `AzureBlobConfig`, `ClientApiOptions`, `EventGridHandlerOptions`, `FileDoc`, `FileStatus`, `AccessTier`, `RehydrateOptions`, `UploadCallback`, `UploadTicket`, `ConfirmResult`, `StoreResult`, `UrlOptions`, `SetupCheck`, `SetupResult`, `ComponentApi`).
+- `convex-azure-blob-storage/convex.config.js` (also `./convex.config`): Component definition for `app.use(azureBlobStorage)`.
+- `convex-azure-blob-storage/react`: `useUploadFile`, `uploadToAzure`, `uploadBlocksToAzure`, `UploadError`, types `UploadApi`, `UploadOptions` (`react` optional peer `^18.3.1 || ^19.0.0`).
+- `convex-azure-blob-storage/test`: `register(t, name?)` (and default export `{ register, schema, modules }`) for `convex-test`.
+
+## Core API Quick Summary
+
+- `new AzureBlob(components.azureBlobStorage, { config?, allowedContentTypes?, maxBytes?, blockUploads?, requireMalwareScan?, accessTier?, pathPrefix?, encryptionScope?, uploadTtlSeconds?, readWindowSeconds?, verifyContent?, httpsOnly?, now? })`
+- `azure.clientApi({ identify, checkUpload?, onUpload? })` (module scope) -> `{ generateUploadUrl, renewUploadUrl, confirmUpload, scanMalware }`
+- `azure.eventGridHandler({ secret, onUpload? })` (module scope) -> HTTP action for Event Grid `Microsoft.Storage.BlobCreated`
+- `azure.generateUploadUrl(ctx, { contentType, uploadedBy, maxBytes?, size?, fileName?, metadata?, tags?, md5? })` (mutation) -> `UploadTicket`
+- `azure.renewUploadUrl(ctx, { fileId, uploadedBy })` (mutation) -> `UploadTicket`
+- `azure.confirmUpload(ctx, fileId, onUpload?)` (action) -> `ConfirmResult` (`{ ok: true, size, contentType }` | `{ ok: false, reason }`)
+- `azure.getFile(ctx, fileId)` (query) -> `FileDoc | null`
+- `azure.getUrl(ctx, fileId, { download?, cacheControl? }?)` (query) -> `string | null`
+- `azure.urlForFile(file, { download?, cacheControl? }?, ctx?)` (anywhere; `ctx` required in Entra mode) -> `string | null`
+- `azure.list(ctx, { uploadedBy?, paginationOpts })` (query) -> `PaginationResult<FileDoc>`
+- `azure.updateFile(ctx, fileId, { fileName?, metadata? })` (mutation) -> `boolean`
+- `azure.read(ctx, fileId, { range?: { start, end? } }?)` (action) -> `Response | null`
+- `azure.store(ctx, { data, contentType, uploadedBy, maxBytes?, fileName?, metadata?, tags? })` (action) -> `StoreResult`
+- `azure.storeFromUrl(ctx, { sourceUrl, contentType, uploadedBy, maxBytes?, fileName?, metadata?, tags? })` (action) -> `StoreResult`
+- `azure.getTags(ctx, fileId)` / `azure.setTags(ctx, fileId, tags)` (action)
+- `azure.setTier(ctx, fileId, tier)` / `azure.rehydrate(ctx, fileId, { tier, priority? })` / `azure.refreshTier(ctx, fileId)` (action)
+- `azure.markForDeletion(ctx, fileId)` (mutation) -> `boolean`; `azure.purge(ctx, fileId)` / `azure.delete(ctx, fileId)` (action) -> `boolean`
+- `azure.sweep(ctx, { pendingOlderThanMs?, limit?, concurrency?, continueWith?, run?, maxRuns? }?)` (action) -> `number`
+- `azure.refreshUserDelegationKey(ctx, { force? }?)` (action) -> `void`
+- `azure.checkSetup(ctx, { origin?, checksum? }?)` (action) -> `SetupResult`
+- `azure.scanMalware(ctx, limit?)` (action) -> `number`
+- React: `useUploadFile(api.files)` -> `{ upload, pause, resume, cancel, canResume, progress, isUploading, error }`
+
+## Strict Rules & Limits
+
+- **Authorization is always yours.** `uploadedBy` is an opaque string. Authorize callers before calling `getFile`, `getUrl`, `list`, `updateFile`, `read`, `getTags`, `setTags`, `setTier`, `rehydrate`, `refreshTier`, `markForDeletion`, or `purge`. In `clientApi`, `identify` runs before any work and only the original uploader can renew or confirm.
+- **No Azure SDK and no `"use node"`.** Runs in the default Convex runtime using Web Crypto.
+- **TTL bounds:** `uploadTtlSeconds` (default `300`) and `readWindowSeconds` (default `3600`) must be in `[1, 604800]` (7 days).
+- **Incompatibilities:** `requireMalwareScan: true` cannot be combined with `blockUploads: true`. `md5` cannot be used with `blockUploads: true`.
+- **Entra mode:** `urlForFile(file, options, ctx)` requires `ctx` to read the cached delegation key without network calls; `refreshUserDelegationKey` must run hourly (and once after deploy). Managed identities are not supported.
+- **TypeScript circular inference:** When passing `onUpload: internal.<sameFile>.<fn>` to `azure.clientApi(...)` in the same module, annotate `const uploadApi: ReturnType<AzureBlob["clientApi"]> = azure.clientApi(...)` before destructuring.
+- **`getUrl` returns `null`** unless `file.status === "ready"` and the blob is not archived (`accessTier === "Archive"` or rehydrating).
+- **Tags limits:** Up to 10 tags total (including Azure/Defender tags), keys 1–128 chars, values 0–256 chars, ASCII `[a-zA-Z0-9 +-.:=_/]`. Never put secrets in tags.
+- **Never log or return secrets** (account key, client secret, user delegation key, or SAS URLs other than the URL the caller asked for).
+
+## Docs
+
+- LLM & Agent Cookbook: docs/llm-guide.md
+- Full API Reference: docs/api.md
+- Azure Setup & CORS (`checkSetup`): docs/azure-setup.md
+- Microsoft Entra Auth: docs/entra.md
+- Uploads in Depth (Blocks, MD5, Custom Functions, Allowed Types): docs/uploads.md
+- Event Grid Confirmation: docs/event-grid.md
+- Defender for Storage Malware Scanning: docs/malware-scanning.md
+- Reading, CDN & Listing: docs/reading-and-listing.md
+- Deleting & Sweep Tuning: docs/deleting-and-sweep.md
+- Storing from Actions (`store`, `storeFromUrl`): docs/storing-from-actions.md
+- Access Tiers & Archive Rehydration: docs/access-tiers.md
+- Encryption Scopes: docs/encryption-scopes.md
+- Blob Index Tags: docs/blob-index-tags.md
+- Multiple Containers & Prefixes: docs/containers-and-prefixes.md
+- Local Development (Azurite) & Testing: docs/testing.md

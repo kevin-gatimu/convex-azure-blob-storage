@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const manifest = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
-const minimumConvex = "1.46.0";
+const minimumConvex = "1.49.0";
 const minimumReact = "18.3.1";
 assert.equal(manifest.peerDependencies.convex, `^${minimumConvex}`);
 assert.ok(manifest.peerDependencies.react.startsWith(`^${minimumReact}`));

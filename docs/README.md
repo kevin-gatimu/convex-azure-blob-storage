@@ -27,3 +27,5 @@ upload, serve and delete flow.
   search.
 - [API reference](./api.md): the `AzureBlob` class, the React hook and the
   lower-level exports.
+- [LLM & agent guide](./llm-guide.md) ([`llms.txt`](../llms.txt)): concise
+  reference and copy-pasteable patterns for coding agents.

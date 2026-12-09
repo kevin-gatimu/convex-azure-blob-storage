@@ -60,7 +60,7 @@ bypass the publish hook with `--ignore-scripts`.
 
 `npm run test:package` installs a tarball into a temporary project, checks
 TypeScript imports and runtime entry points, and confirms an upload with a
-transactional callback. It pins the advertised minimum peers (`convex@1.46.0`
+transactional callback. It pins the advertised minimum peers (`convex@1.49.0`
 and `react@18.3.1`), including assertions that those versions were installed. It
 requires registry access and removes its temporary project afterward.
 
