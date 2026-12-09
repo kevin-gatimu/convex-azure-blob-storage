@@ -66,7 +66,7 @@ blocks uploads.
 
 ### A Convex app
 
-Any Convex project with `convex@1.46` or later. Run `npm create convex` to start
+Any Convex project with `convex@1.49` or later. Run `npm create convex` to start
 one.
 
 ## Installation
@@ -378,21 +378,22 @@ action, and sweep tuning are in
 
 ## Guides
 
-| Guide                                                                                                                          | Covers                                                                             |
-| ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| [Azure setup](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/azure-setup.md)                         | the storage account, CORS, and `checkSetup`                                        |
-| [Microsoft Entra](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/entra.md)                           | sign with an app registration instead of a key                                     |
-| [Uploads in depth](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/uploads.md)                        | large and resumable uploads, MD5, custom upload functions, allowed types and sizes |
-| [Event Grid confirmation](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/event-grid.md)              | confirm uploads from Azure instead of the browser                                  |
-| [Malware scanning](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/malware-scanning.md)               | hold files until Defender for Storage clears them                                  |
-| [Access tiers](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/access-tiers.md)                       | hot, cool, cold and archive blobs                                                  |
-| [Reading and listing](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/reading-and-listing.md)         | CDN, reads from actions, listing and metadata                                      |
-| [Deleting and the sweep](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/deleting-and-sweep.md)       | retention, retries and sweep tuning                                                |
-| [Storing from actions](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/storing-from-actions.md)       | upload bytes you already have                                                      |
-| [Encryption scopes](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/encryption-scopes.md)             | encrypt new blobs with an Azure scope                                              |
-| [Containers and prefixes](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/containers-and-prefixes.md) | several containers or folders                                                      |
-| [Testing](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/testing.md)                                 | Azurite and testing your app                                                       |
-| [Blob index tags](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/blob-index-tags.md)                 | tag blobs for lifecycle rules and search                                           |
+| Guide                                                                                                                          | Covers                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Azure setup](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/azure-setup.md)                         | the storage account, CORS, and `checkSetup`                                                                                                   |
+| [Microsoft Entra](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/entra.md)                           | sign with an app registration instead of a key                                                                                                |
+| [Uploads in depth](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/uploads.md)                        | large and resumable uploads, MD5, custom upload functions, allowed types and sizes                                                            |
+| [Event Grid confirmation](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/event-grid.md)              | confirm uploads from Azure instead of the browser                                                                                             |
+| [Malware scanning](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/malware-scanning.md)               | hold files until Defender for Storage clears them                                                                                             |
+| [Access tiers](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/access-tiers.md)                       | hot, cool, cold and archive blobs                                                                                                             |
+| [Reading and listing](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/reading-and-listing.md)         | CDN, reads from actions, listing and metadata                                                                                                 |
+| [Deleting and the sweep](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/deleting-and-sweep.md)       | retention, retries and sweep tuning                                                                                                           |
+| [Storing from actions](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/storing-from-actions.md)       | upload bytes you already have                                                                                                                 |
+| [Encryption scopes](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/encryption-scopes.md)             | encrypt new blobs with an Azure scope                                                                                                         |
+| [Containers and prefixes](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/containers-and-prefixes.md) | several containers or folders                                                                                                                 |
+| [Testing](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/testing.md)                                 | Azurite and testing your app                                                                                                                  |
+| [Blob index tags](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/blob-index-tags.md)                 | tag blobs for lifecycle rules and search                                                                                                      |
+| [LLM & agent guide](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/docs/llm-guide.md)                     | concise reference ([`llms.txt`](https://github.com/kevin-gatimu/convex-azure-blob-storage/blob/main/llms.txt)) and patterns for coding agents |
 
 ## API reference
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Raise minimum `convex` peer dependency from `^1.46.0` to `^1.49.0` to match
+  `convex-helpers@0.1.137+`.
+- Docs: add `llms.txt` and `docs/llm-guide.md` and include them in the published
+  npm package.
+
 ## 0.2.0
 
 - Add server-chosen blob index tags to uploads, `store`, and `storeFromUrl`,
